@@ -5,6 +5,9 @@ import { matchFood, mentions, parseIngredient, parseRecipe } from '../src/lib/pa
 import { groceries, portionNutrition, shortfall, take, unplanned } from '../src/lib/pantry'
 import { boughtGrams, buyAmount } from '../src/lib/format'
 import { per100 } from '../src/lib/nutrition'
+import { strToU8, zipSync } from 'fflate'
+import { readZip } from '../src/lib/flavorish'
+import { sayAmount } from '../src/lib/format'
 import { monday, sayDay } from '../src/lib/dates'
 
 const foods = foodsJson as unknown as Food[]
@@ -117,3 +120,28 @@ describe('pantry and groceries', () => {
   })
   it('weeks start on Monday', () => { expect(monday('2026-12-27')).toBe('2026-12-21'); expect(sayDay('2026-12-22', '2026-12-21')).toBe('tomorrow') })
 })
+
+describe('staples', () => {
+  const spiced: Recipe = { ...bowl, items: [{ foodId: 'cumin', grams: 2, text: '' }] }
+  const buy = (lots: Lot[]) => groceries([{ recipeId: 'r', portions: 4 }], new Map([['r', spiced]]), lots).filter((l) => l.buy).map((l) => l.foodId)
+  it('are bought when missing or low, and left off when there', () => {
+    expect(buy([])).toEqual(['cumin']); expect(buy([lot('cumin', 0, { level: 'low' })])).toEqual(['cumin']); expect(buy([lot('cumin', 0, { level: 'have' })])).toEqual([])
+  })
+  it('go on the list when low, even without a recipe', () => expect(groceries([], new Map(), [lot('olive-oil', 0, { level: 'low' })])[0].foodId).toBe('olive-oil'))
+  it('still count for nutrition', () => expect(take({ foodId: 'olive-oil', grams: 10 }, shelf([lot('olive-oil', 0, { level: 'have' })])).n[0]).toBeCloseTo(88.4))
+})
+
+describe('Flavorish ZIP', () => {
+  const zip = (o: unknown) => readZip(zipSync({ 'manifest.json': strToU8('{}'), 'recipes/abc.json': strToU8(JSON.stringify(o)), 'recipes/bad.json': strToU8('{') }), foods)
+  it('reads plain lists, and marks lines it is unsure of', () => {
+    const [r, ...more] = zip({ title: 'Bowl', servings: 4, ingredients: ['600 g chicken thighs', '240 g rice'], instructions: '1. Cook rice\n2. Fry' })
+    expect(more).toEqual([]); expect(r).toMatchObject({ id: 'flavorish-abc', name: 'Bowl', portions: 4, steps: ['Cook rice', 'Fry'] })
+    expect(r.items.map((i) => [i.foodId, i.grams, !!i.ask])).toEqual([['', 0, true], ['long-grain-rice-dry', 240, false]])
+    expect(portionNutrition(r, 4, shelf([]))[0]).toBeCloseTo(219)
+  })
+  it('reads sections and split-up amounts', () => {
+    const [r] = zip({ recipe: { name: 'Oats', recipeYield: 'Serves 2', ingredients: [{ name: 'Base', items: [{ quantity: 1, unit: 'cup', name: 'rolled oats' }] }], steps: [{ text: 'Mix.' }] } })
+    expect(r.portions).toBe(2); expect(r.items[0]).toMatchObject({ foodId: 'rolled-oats', grams: 81 }); expect(r.steps).toEqual(['Mix.'])
+  })
+})
+it('counts eggs', () => { expect(sayAmount(300, map.get('eggs'))).toBe('6 eggs'); expect(sayAmount(50, map.get('eggs'))).toBe('1 egg') })

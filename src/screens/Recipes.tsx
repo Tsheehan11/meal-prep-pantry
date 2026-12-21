@@ -19,7 +19,7 @@ export function Recipes() {
     const needs = shortfall(scale(r, r.prep), d.lots).filter((n) => n.need > 0 && !ALWAYS_THERE.has(n.foodId))
     return { r, n: portionNutrition(r, r.prep, d), all: needs.length, have: needs.filter((n) => !n.buy).length, text: `${r.name} ${r.items.map((i) => d.foods.get(i.foodId)?.name).join(' ')}`.toLowerCase() }
   }), [d])
-  const shown = cards.filter((c) => c.text.includes(q.trim().toLowerCase()) && (filter === 'All' || (filter === 'High protein' ? c.n[1] >= HIGH_PROTEIN : c.have === c.all)))
+  const shown = cards.filter((c) => c.text.includes(q.trim().toLowerCase()) && (filter === 'All' || (filter === 'High protein' ? c.n[1] >= HIGH_PROTEIN : c.have === c.all && !c.r.items.some((i) => i.ask))))
   const week = monday(today())
   const planned = d.plans.filter((p) => p.date >= week && p.date < addDays(week, 7)).length
 
@@ -42,7 +42,7 @@ export function Recipes() {
           {shown.map(({ r, n, all, have }) => (
             <a key={r.id} className="card recipe" href={`#/recipe/${r.id}`}>
               <div className="pic"><Box id={r.id} /></div>
-              <div><b>{r.name}</b><span>{macros(n)}</span><span className="blue">{have === all ? `All ${all} in pantry` : `${have} of ${all} in pantry`}</span></div>
+              <div><b>{r.name}</b><span>{macros(n)}</span><span className="blue">{r.items.some((i) => i.ask) ? 'Needs a check' : have === all ? `All ${all} in pantry` : `${have} of ${all} in pantry`}</span></div>
             </a>
           ))}
         </div>

@@ -113,7 +113,7 @@ function ItemCard({ item, done, skip }: { item: Item; done: () => void; skip: ()
   const onList = groceries(d.listRecipes, d.recipes, d.lots).some((l) => l.buy && l.foodId === foodId)
   const typed = editLabel ? labelNutrition(label) : n
   const halfLabel = editLabel && !typed && !emptyLabel(label)
-  const ok = name.trim() && food && pack && !halfLabel
+  const ok = name.trim() && food && (pack || food.staple) && !halfLabel
 
   const ownFood = async () => {
     if (!typed) return
@@ -121,9 +121,9 @@ function ItemCard({ item, done, skip }: { item: Item; done: () => void; skip: ()
     await db.foods.put(f); setFoodId(f.id)
   }
   const add = async () => {
-    const product: Product = { barcode: item.barcode, name: name.trim(), foodId: food!.id, packGrams: pack!, source: editLabel || item.source === 'you' ? 'you' : 'openfoodfacts', ...(typed && { n: typed }) }
+    const product: Product = { barcode: item.barcode, name: name.trim(), foodId: food!.id, packGrams: pack ?? 0, source: editLabel || item.source === 'you' ? 'you' : 'openfoodfacts', ...(typed && { n: typed }) }
     await db.products.put(product)
-    await addLot({ foodId: food!.id, grams: pack! * packs, place: keptIn, barcode: item.barcode, ...(date && { bestBefore: date }) })
+    await addLot({ foodId: food!.id, grams: (pack ?? 0) * packs, place: keptIn, barcode: item.barcode, ...(date && { bestBefore: date }) })
     toast(`${product.name} added to your pantry`)
     done()
   }
@@ -137,8 +137,8 @@ function ItemCard({ item, done, skip }: { item: Item; done: () => void; skip: ()
       {editLabel ? <><LabelFields label={label} set={setLabel} /><p className="soft">{halfLabel ? 'Fill in every box, or clear them all.' : typed ? '' : `Leave this empty to use typical values${food ? ` for ${food.name.toLowerCase()}` : ''}.`}</p></>
         : <><Macros n={n ?? food?.n ?? [0, 0, 0, 0]} note={n ? `Per 100 g, from ${item.source === 'openfoodfacts' ? 'Open Food Facts' : 'the label'}` : 'Per 100 g, typical values from USDA'} /><button type="button" className="link" onClick={() => { setLabel({ serving: 100, n: n ?? [null, null, null, null] }); setN(null); setEditLabel(true) }}>Correct the label</button></>}
       <div className="card form">
-        <label><b>Pack size, g or ml</b><NumberBox className="g" label="Pack size in grams" value={pack} set={setPack} /></label>
-        <div><b>Packs{pack ? <span className="soft"> ({grams(pack * packs)})</span> : ''}</b><Stepper value={packs} min={1} less="Fewer packs" more="More packs" set={setPacks} /></div>
+        {food?.staple ? <div><span><b>Staple</b><span className="soft block">Tracked as have or running low, not in grams</span></span></div> : <><label><b>Pack size, g or ml</b><NumberBox className="g" label="Pack size in grams" value={pack} set={setPack} /></label>
+        <div><b>Packs{pack ? <span className="soft"> ({grams(pack * packs)})</span> : ''}</b><Stepper value={packs} min={1} less="Fewer packs" more="More packs" set={setPacks} /></div></>}
         <label><b>Best before</b><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       </div>
       <Chips label="Kept in" options={PLACES} value={keptIn} set={setPlace} />

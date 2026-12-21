@@ -7,6 +7,15 @@ export const plural = (n: number, one: string, many = /(s|ch|sh)$/.test(one) ? o
   `${num(n)} ${n === 1 ? one : many}`
 export const macros = (n: Nutrition) => `${num(n[0])} kcal, ${num(n[1])} g protein`
 
+const COUNTED = ['egg', 'can', 'tortilla', 'slice', 'fillet']
+export const counted = (food?: Food) => !!food?.each && COUNTED.includes(food.unit ?? '')
+/** "6 eggs" or "2 cans" where people count, grams everywhere else. */
+export function sayAmount(g: number, food?: Food) {
+  if (!counted(food)) return grams(g)
+  const n = Math.round((g / food!.each!) * 10) / 10
+  return n === 1 ? `1 ${food!.unit}` : plural(2, food!.unit!).replace('2', String(n))
+}
+
 const SOLD_WHOLE = ['can', 'block', 'bunch', 'head']
 const wholeCount = (g: number, each: number) => Math.max(1, Math.ceil(g / each - 0.05))
 /** What to put on a shopping list: whole cans, or grams with a count for things like peppers. */

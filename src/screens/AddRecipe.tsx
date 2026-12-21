@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useData } from '../data'
-import { deleteRecipe, newId, saveRecipe } from '../db'
+import { db, deleteRecipe, newId, saveRecipe } from '../db'
 import { parseIngredient, parseRecipe } from '../lib/parse'
-import { num } from '../lib/format'
+import { num, plural } from '../lib/format'
 import { times, total } from '../lib/nutrition'
 import type { Food, Recipe } from '../lib/types'
 import { go } from '../router'
@@ -13,9 +13,26 @@ interface Row { key: string; text: string; foodId: string | null; grams: number 
 interface Draft { name: string; portions: number; guessed: boolean; rows: Row[]; steps: string }
 
 export function AddRecipe() {
-  const { foods } = useData()
+  const { foods, recipes } = useData()
   const [text, setText] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [busy, setBusy] = useState(false)
+  const zip = async (file?: File) => {
+    if (!file) return
+    setBusy(true)
+    try {
+      const { readZip } = await import('../lib/flavorish')
+      const found = readZip(new Uint8Array(await file.arrayBuffer()), [...foods.values()])
+      const fresh = found.filter((r) => !recipes.has(r.id))
+      if (!found.length) toast('No recipes found in that ZIP')
+      else {
+        await db.recipes.bulkPut(fresh)
+        toast(fresh.length ? `${plural(fresh.length, 'recipe')} added` : 'Those recipes are already here')
+        go('/')
+      }
+    } catch { toast('That file couldn’t be read. Choose the ZIP from Flavorish without unpacking it.') }
+    setBusy(false)
+  }
   if (draft) return <Editor start={draft} back={() => setDraft(null)} />
   const read = () => {
     const r = parseRecipe(text, [...foods.values()])
@@ -31,6 +48,8 @@ export function AddRecipe() {
       <p className="soft">From a website, copy the ingredients and steps. From a photo or cookbook, hold your finger on the words in the Photos or Camera app and tap Copy.</p>
       <button type="button" className="btn" disabled={!text.trim()} onClick={read}>Read recipe</button>
       <button type="button" className="btn ghost" onClick={() => setDraft({ name: '', portions: 4, guessed: false, rows: [], steps: '' })}>Type it in myself</button>
+      <section className="card pad stack push"><h2>Coming from Flavorish?</h2><p>In Flavorish, open the Account tab, tap Export recipes, and save the ZIP. Then choose it here.</p>
+        <label className="btn ghost">{busy ? 'Reading the ZIP' : 'Choose the Flavorish ZIP'}<input type="file" accept=".zip,application/zip" className="hide" disabled={busy} onChange={(e) => { void zip(e.target.files?.[0]); e.target.value = '' }} /></label></section>
     </main>
   )
 }
@@ -39,7 +58,8 @@ const row = (i: ReturnType<typeof parseIngredient>): Row =>
   ({ key: newId(), text: i.text, foodId: i.matches.length === 1 ? i.matches[0].id : null, grams: i.grams, choices: i.matches.length > 1 ? i.matches : [] })
 
 export function EditRecipe({ r }: { r: Recipe }) {
-  return <Editor old={r} start={{ name: r.name, portions: r.portions, guessed: false, steps: r.steps.join('\n'), rows: r.items.map((i) => ({ key: newId(), text: i.text, foodId: i.foodId, grams: i.grams, choices: [] })) }} />
+  const all = [...useData().foods.values()]
+  return <Editor old={r} start={{ name: r.name, portions: r.portions, guessed: false, steps: r.steps.join('\n'), rows: r.items.map((i) => (i.ask ? row(parseIngredient(i.text, all)) : { key: newId(), text: i.text, foodId: i.foodId, grams: i.grams, choices: [] })) }} />
 }
 
 function Editor({ start, old, back }: { start: Draft; old?: Recipe; back?: () => void }) {

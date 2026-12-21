@@ -71,7 +71,7 @@ export function Finish({ r }: { r: Recipe }) {
       <p className="soft">Change anything that was different. Your pantry and the nutrition follow.</p>
       <div className="card form">{used.map((u, i) => {
         const food = d.foods.get(u.foodId), left = have(d.lots, u.foodId) - (u.grams ?? 0)
-        return <label key={u.foodId}><span><b>{food?.name}</b><span className="soft block">{left >= 1 ? `${grams(left)} left in pantry` : left > -1 ? 'None left' : 'More than the pantry had'}</span></span><span className="row"><NumberBox className="g" label={`Grams of ${food?.name}`} value={u.grams} set={(g) => setUsed(used.map((x, j) => (j === i ? { ...x, grams: g } : x)))} /> g</span></label>
+        return <label key={u.foodId}><span><b>{food?.name}</b><span className="soft block">{food?.staple ? 'Staple, not counted' : left >= 1 ? `${grams(left)} left in pantry` : left > -1 ? 'None left' : 'More than the pantry had'}</span></span><span className="row"><NumberBox className="g" label={`Grams of ${food?.name}`} value={u.grams} set={(g) => setUsed(used.map((x, j) => (j === i ? { ...x, grams: g } : x)))} /> g</span></label>
       })}</div>
       <Macros n={n} note="Per portion, from what you used" />
       <div className="card form">

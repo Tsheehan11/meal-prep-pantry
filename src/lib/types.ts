@@ -21,6 +21,8 @@ export interface Food {
   /** The USDA food the nutrition comes from. Missing for foods the user made. */
   usda?: string
   mine?: boolean
+  /** Tracked as "have" or "running low" instead of in grams, like spices and oils. */
+  staple?: boolean
 }
 
 /** One barcode, filed under a food. */
@@ -34,7 +36,8 @@ export interface Product {
   source: 'openfoodfacts' | 'you'
 }
 
-export interface RecipeItem { foodId: string; grams: number; text: string }
+/** `ask` marks an imported line whose food or weight still needs an answer. It is left out of every sum. */
+export interface RecipeItem { foodId: string; grams: number; text: string; ask?: boolean }
 
 export interface Recipe {
   id: string
@@ -59,6 +62,8 @@ export interface Lot {
   addedOn: string
   addedGrams: number
   addedAt: number
+  /** Set for staples only, whose grams are always 0. */
+  level?: 'have' | 'low'
 }
 
 /** A recipe on the grocery list. What to buy is worked out from the pantry, never stored. */

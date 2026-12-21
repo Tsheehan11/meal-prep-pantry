@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useData } from '../data'
 import { addLot, db, newId } from '../db'
 import { AISLES } from '../lib/types'
-import { boughtGrams, buyAmount, grams, plural } from '../lib/format'
+import { boughtGrams, buyAmount, plural, sayAmount } from '../lib/format'
 import { groceries } from '../lib/pantry'
 import { toast } from '../ui/parts'
 
@@ -37,7 +37,7 @@ export function Groceries() {
         <section key={a} className="aisle"><h2>{a}</h2><div className="card list">
           {items.map((l) => { const f = d.foods.get(l.foodId); const on = d.cart.has(l.foodId); return (
             <label key={l.foodId} className={on ? 'check on' : 'check'}><input type="checkbox" checked={on} onChange={() => tick(l.foodId)} />
-              <span className="grow"><b>{f?.name}</b><span>{l.recipes.join(', ')}{l.have >= 1 ? `. You have ${grams(l.have)}, need ${grams(l.need)}` : ''}</span></span><strong>{buyAmount(l.buy, f)}</strong></label>) })}
+              <span className="grow"><b>{f?.name}</b><span>{f?.staple ? (d.lots.some((x) => x.foodId === l.foodId) ? 'Running low' : `${l.recipes.join(', ')}. Not in your pantry yet`) : l.recipes.join(', ')}{l.have >= 1 ? `. You have ${sayAmount(l.have, f)}, need ${sayAmount(l.need, f)}` : ''}</span></span>{!f?.staple && <strong>{buyAmount(l.buy, f)}</strong>}</label>) })}
         </div></section>
       ))}
       {d.listExtras.length > 0 && <section className="aisle"><h2>Added by you</h2><div className="card list">

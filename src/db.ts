@@ -30,8 +30,9 @@ export const newId = () => crypto.randomUUID()
 
 /** Adds the built-in foods, and refreshes them after an app update without touching Trevor's own. */
 export async function loadFoods() {
-  const mine = new Set((await db.foods.filter((f) => !!f.mine).toArray()).map((f) => f.id))
-  await db.foods.bulkPut((foodsJson as unknown as Food[]).filter((f) => !mine.has(f.id)))
+  const old = new Map((await db.foods.toArray()).map((f) => [f.id, f]))
+  await db.foods.bulkPut((foodsJson as unknown as Food[]).filter((f) => !old.get(f.id)?.mine)
+    .map((f) => ({ ...f, staple: old.get(f.id)?.staple ?? f.staple })))
 }
 
 export async function saveRecipe(r: Recipe) { await db.recipes.put(r) }
@@ -39,13 +40,27 @@ export const deleteRecipe = (id: string) =>
   db.transaction('rw', db.recipes, db.listRecipes, async () => { await db.recipes.delete(id); await db.listRecipes.delete(id) })
 
 export interface NewLot { foodId: string; grams: number; place: Place; barcode?: string; bestBefore?: string }
-export const addLot = (x: NewLot) => db.transaction('rw', db.lots, db.cart, async () => {
+export const addLot = (x: NewLot) => db.transaction('rw', db.lots, db.cart, db.foods, async () => {
   const on = today()
+  if ((await db.foods.get(x.foodId))?.staple) {
+    await db.lots.where('foodId').equals(x.foodId).delete()
+    await db.lots.add({ id: newId(), ...x, grams: 0, level: 'have', addedOn: on, addedGrams: 0, addedAt: Date.now() })
+    await db.cart.delete(x.foodId)
+    return
+  }
   const same = await db.lots.where('foodId').equals(x.foodId)
     .filter((l) => l.place === x.place && l.barcode === x.barcode && l.bestBefore === x.bestBefore).first()
   if (same) await db.lots.update(same.id, { grams: same.grams + x.grams, addedOn: on, addedGrams: (same.addedOn === on ? same.addedGrams : 0) + x.grams })
   else await db.lots.add({ id: newId(), ...x, addedOn: on, addedGrams: x.grams, addedAt: Date.now() })
   await db.cart.delete(x.foodId)
+})
+
+/** Switches a food between grams and "have / running low". What was in the pantry is kept as far as it can be. */
+export const setStaple = (food: Food, staple: boolean, grams = 0) => db.transaction('rw', db.foods, db.lots, async () => {
+  await db.foods.update(food.id, { staple })
+  await db.lots.where('foodId').equals(food.id).modify((l) => {
+    if (staple) { l.level = 'have'; l.grams = 0; l.addedGrams = 0 } else { delete l.level; l.grams = grams }
+  })
 })
 
 /** Leftovers keep 3 to 4 days in the fridge (USDA), so 4 is the latest. */
@@ -60,6 +75,7 @@ export const finishCooking = (recipe: Recipe, used: Used[], fridge: number, free
       const t = take(u, now)
       sum = add(sum, t.n)
       for (const { lot, grams } of t.takes) {
+        if (lot.level) continue
         const left = lot.grams - grams
         if (left < 1) await db.lots.delete(lot.id)
         else await db.lots.update(lot.id, { grams: left })
@@ -117,7 +133,7 @@ const TABLES = ['foods', 'products', 'recipes', 'lots', 'listRecipes', 'listExtr
 export async function backup() {
   const data: Record<string, unknown[]> = {}
   for (const t of TABLES) data[t] = await db.table(t).toArray()
-  data.foods = (data.foods as Food[]).filter((f) => f.mine)
+  // Built-in foods are kept too, because Trevor can change how they are tracked.
   return JSON.stringify({ app: 'meal-prep-pantry', version: 1, savedAt: new Date().toISOString(), data })
 }
 export async function restore(json: string) {

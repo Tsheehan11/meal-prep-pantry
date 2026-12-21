@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { strToU8, zipSync } from 'fflate'
 
 const shots = process.argv[2] ?? join(tmpdir(), 'meal-prep-shots')
 mkdirSync(shots, { recursive: true })
@@ -125,6 +126,17 @@ await button('Ate one').click(); await see('7 portions ready'); await snap('prep
 step('finishing takes ingredients from the pantry, and eating a portion can be undone')
 await tab('Pantry').click(); await see('200 g')
 await tab('Groceries').click(); await see('Nothing to buy'); assert.equal(await page.getByText('Chicken burrito bowls').count(), 0, 'a cooked recipe should leave the list')
+
+// Staples
+await tab('Pantry').click(); await page.getByRole('button', { name: /^Olive oil: have/ }).click(); await see('Running low')
+await snap('staples'); await tab('Groceries').click(); await see('Olive oil'); step('a staple that runs low goes on the grocery list')
+
+// Flavorish ZIP
+await page.goto('http://localhost:4179/#/import')
+await page.locator('input[type=file]').setInputFiles({ name: 'flavorish-recipes.zip', mimeType: 'application/zip', buffer: Buffer.from(zipSync({ 'manifest.json': strToU8('{}'), 'recipes/1.json': strToU8(JSON.stringify({ title: 'Turkey chili', servings: 6, ingredients: ['900 g ground turkey', '2 cans kidney beans', '1 packet mystery mix'], instructions: ['Brown the turkey.', 'Simmer with the beans.'] })) })) })
+await see('Turkey chili'); await see('Needs a check'); await page.getByRole('link', { name: /Turkey chili/ }).click(); await see('1 ingredient to check')
+await page.getByText('1 ingredient to check').click(); await see('Edit recipe'); await button('Remove 1 packet mystery mix').click(); await button('Save recipe').click(); await see('Portions to prep')
+assert.equal(await page.getByText('to check').count(), 0); step('a Flavorish ZIP imports, and unclear lines get asked about')
 
 // Plan
 await tab('Recipes').click(); await link(/Weekly plan/).click()

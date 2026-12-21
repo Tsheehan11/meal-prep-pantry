@@ -11,7 +11,7 @@ export const byDate = (a: Lot, b: Lot) =>
   (a.bestBefore ?? '9999').localeCompare(b.bestBefore ?? '9999') || a.addedAt - b.addedAt
 
 export const have = (lots: Lot[], foodId: string) =>
-  ALWAYS_THERE.has(foodId) ? Infinity : lots.reduce((g, l) => g + (l.foodId === foodId ? l.grams : 0), 0)
+  ALWAYS_THERE.has(foodId) || lots.some((l) => l.foodId === foodId && l.level === 'have') ? Infinity : lots.reduce((g, l) => g + (l.foodId === foodId ? l.grams : 0), 0)
 
 const EMPTY: Nutrition = [0, 0, 0, 0]
 export const lotNutrition = (lot: Lot, s: Shelf): Nutrition =>
@@ -44,7 +44,7 @@ export function combine(items: Used[]): Used[] {
 }
 
 export const scale = (recipe: Recipe, portions: number) =>
-  recipe.items.map((i) => ({ ...i, grams: (i.grams * portions) / recipe.portions }))
+  recipe.items.filter((i) => !i.ask).map((i) => ({ ...i, grams: (i.grams * portions) / recipe.portions }))
 
 export function portionNutrition(recipe: Recipe, portions: number, s: Shelf): Nutrition {
   const parts = combine(scale(recipe, portions)).map((i) => ({ n: take(i, s).n, grams: 100 }))
@@ -68,8 +68,11 @@ export function groceries(list: ListRecipe[], recipes: Map<string, Recipe>, lots
     const r = recipes.get(l.recipeId)
     return r ? scale(r, l.portions).map((i) => ({ foodId: i.foodId, grams: i.grams, recipe: r.name })) : []
   })
-  return shortfall(items, lots).filter((n) => n.need > 0 && !ALWAYS_THERE.has(n.foodId))
+  const lines = shortfall(items, lots).filter((n) => n.need > 0 && !ALWAYS_THERE.has(n.foodId))
     .map((n) => ({ ...n, recipes: [...new Set(items.filter((i) => i.foodId === n.foodId).map((i) => i.recipe))] }))
+  // Staples that run low belong on the list even when no recipe asks for them.
+  const low = lots.filter((l) => l.level === 'low' && !lines.some((n) => n.foodId === l.foodId))
+  return [...lines, ...low.map((l) => ({ foodId: l.foodId, need: 0, have: 0, buy: 1, recipes: [] }))]
 }
 
 export const portionsLeft = (b: Batch) => b.fridge + b.freezer
