@@ -1,0 +1,194 @@
+# Name | USDA number | aisle | kept in | grams per cup | grams each | unit | other names, comma separated
+# Nutrition comes from the USDA number. Sizes are USDA household weights where it lists one, else typical sizes.
+Chicken thighs, skinless|05096|Meat|Fridge||149|thigh|chicken thigh,skinless chicken thigh,boneless chicken thigh
+Chicken thighs, with skin|05091|Meat|Fridge||193|thigh|chicken thigh,skin on chicken thigh,bone in chicken thigh
+Chicken breast, skinless|05062|Meat|Fridge||272|breast|chicken breast,skinless chicken breast,boneless chicken breast,chicken
+Chicken breast, with skin|05057|Meat|Fridge||290|breast|skin on chicken breast,bone in chicken breast
+Chicken drumsticks, skinless|05071|Meat|Fridge||122|drumstick|chicken drumstick,drumstick,chicken leg
+Ground chicken|05332|Meat|Fridge||||minced chicken,chicken mince
+Ground turkey|05665|Meat|Fridge||||lean ground turkey,minced turkey,turkey mince
+Turkey breast|05219|Meat|Fridge||||turkey
+Ground beef, lean (90%)|23562|Meat|Fridge||||ground beef,lean ground beef,minced beef,beef mince
+Ground beef, extra lean (95%)|23557|Meat|Fridge||||extra lean ground beef,ground beef
+Ground beef, regular (80%)|23572|Meat|Fridge||||medium ground beef,regular ground beef,ground beef
+Stewing beef|23093|Meat|Fridge||||beef stew meat,stew beef,beef chuck,chuck roast,stewing beef
+Sirloin steak|23611|Meat|Fridge||||top sirloin,beef sirloin,steak,sirloin
+Flank steak|13068|Meat|Fridge||202|steak|beef flank,flank steak
+Pork tenderloin|10060|Meat|Fridge||||pork tenderloin,pork
+Pork chops, boneless|10066|Meat|Fridge||185|chop|pork chop,pork loin
+Pork shoulder|10080|Meat|Fridge||||pork butt,boston butt
+Ground pork|10972|Meat|Fridge||||minced pork,pork mince
+Italian sausage|07036|Meat|Fridge||113|link|sausage,pork sausage
+Ham, sliced|07029|Meat|Fridge||28|slice|ham
+Ground lamb|17224|Meat|Fridge||||minced lamb,lamb
+Salmon, Atlantic|15236|Meat|Fridge||170|fillet|salmon,salmon fillet
+Salmon, sockeye|15085|Meat|Fridge||170|fillet|sockeye salmon,wild salmon
+Cod|15015|Meat|Fridge||170|fillet|cod fillet
+Tilapia|15261|Meat|Fridge||116|fillet|tilapia fillet,white fish
+Shrimp|15149|Meat|Freezer||6|shrimp|prawn
+Tuna, canned in water|15121|Cans|Cupboard||120|can|canned tuna,tuna
+Eggs|01123|Dairy|Fridge|243|50|egg|egg,whole egg
+Egg whites|01124|Dairy|Fridge|243|33|egg white|egg white,liquid egg white
+Tofu, firm|16426|Produce|Fridge|252|350|block|tofu,firm tofu,extra firm tofu
+Tempeh|16114|Produce|Fridge|166|||tempeh
+Long-grain rice, dry|20044|Dry goods|Cupboard|185|||rice,white rice,long grain rice,jasmine rice,basmati rice
+Brown rice, dry|20036|Dry goods|Cupboard|185|||brown rice
+Quinoa, dry|20035|Dry goods|Cupboard|170|||quinoa
+Pasta, dry|20120|Dry goods|Cupboard|91|||pasta,spaghetti,penne,macaroni,fusilli,rotini,linguine,fettuccine,elbow
+Couscous, dry|20028|Dry goods|Cupboard|173|||couscous
+Rolled oats|08120|Dry goods|Cupboard|81|||oat,rolled oat,old fashioned oat,quick oat
+Egg noodles, dry|20109|Dry goods|Cupboard|38|||egg noodle,noodle
+Rice noodles, dry|20133|Dry goods|Cupboard||||rice noodle,rice vermicelli
+Pearl barley, dry|20005|Dry goods|Cupboard|200|||barley,pearl barley
+Bulgur, dry|20012|Dry goods|Cupboard|140|||bulgur
+Whole wheat bread|18075|Bakery|Cupboard||32|slice|bread,whole wheat bread,toast
+Flour tortillas|18364|Bakery|Cupboard||48|tortilla|tortilla,flour tortilla,wrap
+Corn tortillas|18449|Bakery|Cupboard||26|tortilla|corn tortilla
+Breadcrumbs, dry|18079|Dry goods|Cupboard|108|||breadcrumb,bread crumb,panko
+All-purpose flour|20081|Baking|Cupboard|125|||flour,all purpose flour,plain flour
+Whole wheat flour|20080|Baking|Cupboard|120|||whole wheat flour
+Cornstarch|20027|Baking|Cupboard|128|||cornstarch,corn starch,cornflour
+Sugar|19335|Baking|Cupboard|200|||sugar,white sugar,granulated sugar
+Brown sugar|19334|Baking|Cupboard|220|||brown sugar
+Honey|19296|Baking|Cupboard|339|||honey
+Maple syrup|19353|Baking|Cupboard|320|||maple syrup
+Baking powder|18369|Baking|Cupboard|221|||baking powder
+Baking soda|18372|Baking|Cupboard|221|||baking soda
+Cocoa powder|19165|Baking|Cupboard|86|||cocoa,cocoa powder
+Vanilla extract|02050|Baking|Cupboard|208|||vanilla,vanilla extract
+Chocolate chips, semisweet|19080|Baking|Cupboard|170|||chocolate chip,semisweet chocolate
+Whey protein powder|14066|Dry goods|Cupboard|97|32|scoop|protein powder,whey protein,whey
+Black beans, canned|16018|Cans|Cupboard|240|240|can|black bean,canned black bean
+Black beans, dry|16014|Dry goods|Cupboard|194|||dry black bean,dried black bean
+Kidney beans, canned|16145|Cans|Cupboard|256|266|can|kidney bean,red kidney bean,canned kidney bean
+Chickpeas, canned|16358|Cans|Cupboard|152|253|can|chickpea,garbanzo bean,canned chickpea
+Pinto beans, canned|16146|Cans|Cupboard|240|277|can|pinto bean
+White beans, canned|16039|Cans|Cupboard|262|262|can|navy bean,white bean,cannellini bean
+Lentils, dry|16069|Dry goods|Cupboard|192|||lentil,green lentil,brown lentil
+Red lentils, dry|16144|Dry goods|Cupboard|192|||red lentil
+Green peas, frozen|11312|Frozen|Freezer|134|||pea,green pea,frozen pea
+Edamame, frozen|11211|Frozen|Freezer|118|||edamame
+Corn, frozen|11178|Frozen|Freezer|136|||corn,frozen corn,corn kernel,sweet corn
+Corn, canned|11172|Cans|Cupboard|164|211|can|canned corn
+Mixed vegetables, frozen|11583|Frozen|Freezer|140|||mixed vegetable,frozen vegetable
+Bell peppers|11821|Produce|Fridge|149|119|pepper|bell pepper,red pepper,red bell pepper,sweet pepper,yellow pepper,orange pepper
+Green bell peppers|11333|Produce|Fridge|149|119|pepper|green pepper,green bell pepper
+Jalapeños|11979|Produce|Fridge|90|14|pepper|jalapeno,jalapeno pepper
+Onions|11282|Produce|Cupboard|160|110|onion|onion,yellow onion,red onion,white onion
+Green onions|11291|Produce|Fridge|100|15|onion|green onion,scallion,spring onion
+Garlic|11215|Produce|Cupboard|136|3|clove|garlic,garlic clove
+Ginger, fresh|11216|Produce|Fridge|96|||ginger,fresh ginger,ginger root
+Carrots|11124|Produce|Fridge|128|61|carrot|carrot
+Celery|11143|Produce|Fridge|101|40|stalk|celery,celery stalk
+Broccoli|11090|Produce|Fridge|91|608|bunch|broccoli,broccoli floret
+Broccoli, frozen|11092|Frozen|Freezer|156|||frozen broccoli
+Cauliflower|11135|Produce|Fridge|107|588|head|cauliflower,cauliflower floret
+Spinach|11457|Produce|Fridge|30|||spinach,baby spinach
+Spinach, frozen|11463|Frozen|Freezer|156|||frozen spinach
+Kale|11233|Produce|Fridge|16|||kale
+Cabbage|11109|Produce|Fridge|89|908|head|cabbage,green cabbage
+Romaine lettuce|11251|Produce|Fridge|47|626|head|lettuce,romaine,romaine lettuce
+Zucchini|11477|Produce|Fridge|124|196|zucchini|zucchini,courgette
+Butternut squash|11485|Produce|Cupboard|140|||butternut squash,squash
+Sweet potatoes|11507|Produce|Cupboard|133|130|sweet potato|sweet potato,yam
+Potatoes|11352|Produce|Cupboard|150|213|potato|potato,russet potato,yellow potato,baby potato
+Mushrooms|11260|Produce|Fridge|70|18|mushroom|mushroom,white mushroom,cremini mushroom,button mushroom
+Tomatoes|11529|Produce|Cupboard|180|123|tomato|tomato
+Cherry tomatoes|11529|Produce|Cupboard|149|17|tomato|cherry tomato,grape tomato
+Tomatoes, canned|11531|Cans|Cupboard|240|400|can|canned tomato,diced tomato,crushed tomato,whole tomato
+Tomato paste|11546|Cans|Cupboard|262|156|can|tomato paste
+Tomato sauce|43217|Cans|Cupboard|245|400|can|tomato sauce,passata
+Cucumber|11205|Produce|Fridge|104|301|cucumber|cucumber
+Avocado|09037|Produce|Cupboard|150|136|avocado|avocado
+Asparagus|11011|Produce|Fridge|134|16|spear|asparagus
+Green beans|11052|Produce|Fridge|100|||green bean,string bean
+Brussels sprouts|11098|Produce|Fridge|88|19|sprout|brussels sprout,brussel sprout
+Eggplant|11209|Produce|Fridge|82|458|eggplant|eggplant,aubergine
+Lemon juice|09152|Produce|Fridge|244|||lemon juice
+Lemons|09150|Produce|Fridge||58|lemon|lemon
+Lime juice|09160|Produce|Fridge|242|||lime juice,lime
+Bananas|09040|Produce|Cupboard|150|118|banana|banana
+Apples|09003|Produce|Fridge|125|182|apple|apple
+Oranges|09200|Produce|Fridge|180|131|orange|orange
+Blueberries|09050|Produce|Fridge|148|||blueberry
+Blueberries, frozen|09054|Frozen|Freezer|155|||frozen blueberry
+Strawberries|09316|Produce|Fridge|152|12|strawberry|strawberry
+Strawberries, frozen|09318|Frozen|Freezer|149|||frozen strawberry
+Mango|09176|Produce|Cupboard|165|336|mango|mango
+Pineapple|09266|Produce|Cupboard|165|905|pineapple|pineapple
+Raisins|09298|Dry goods|Cupboard|145|||raisin
+Dates|09421|Dry goods|Cupboard||24|date|date,medjool date
+Cilantro|11165|Produce|Fridge|16|||cilantro,coriander leaf,fresh coriander
+Parsley|11297|Produce|Fridge|60|||parsley,fresh parsley
+Basil, fresh|02044|Produce|Fridge|42|||fresh basil,basil leaf
+Cheddar|01009|Dairy|Fridge|113|||cheddar,cheddar cheese,cheese
+Mozzarella|01029|Dairy|Fridge|113|||mozzarella,mozzarella cheese
+Parmesan|01032|Dairy|Fridge|100|||parmesan,parmesan cheese
+Feta|01019|Dairy|Fridge|150|||feta,feta cheese
+Monterey Jack|01025|Dairy|Fridge|113|||monterey jack,monterey jack cheese
+Cream cheese|01017|Dairy|Fridge|232|||cream cheese
+Cottage cheese, 2%|01015|Dairy|Fridge|226|||cottage cheese
+Ricotta, part skim|01037|Dairy|Fridge|248|||ricotta,ricotta cheese
+Greek yogurt, 0%|01256|Dairy|Fridge|245|||greek yogurt,plain greek yogurt,nonfat greek yogurt
+Greek yogurt, whole milk|01293|Dairy|Fridge|245|||greek yogurt,plain greek yogurt,whole milk greek yogurt
+Milk, 2%|01079|Dairy|Fridge|244|||milk,2% milk
+Milk, whole|01077|Dairy|Fridge|244|||whole milk
+Almond milk, unsweetened|14091|Dairy|Fridge|262|||almond milk
+Soy milk, unsweetened|16222|Dairy|Fridge|243|||soy milk
+Butter|01001|Dairy|Fridge|227|||butter,salted butter,unsalted butter
+Whipping cream|01053|Dairy|Fridge|238|||heavy cream,whipping cream,cream
+Sour cream|01056|Dairy|Fridge|230|||sour cream
+Olive oil|04053|Oils and sauces|Cupboard|216|||olive oil,extra virgin olive oil,oil
+Canola oil|04582|Oils and sauces|Cupboard|218|||canola oil,vegetable oil,neutral oil
+Sesame oil|04058|Oils and sauces|Cupboard|218|||sesame oil
+Coconut oil|04047|Oils and sauces|Cupboard|218|||coconut oil
+Avocado oil|04581|Oils and sauces|Cupboard|218|||avocado oil
+Mayonnaise|04025|Oils and sauces|Fridge|220|||mayonnaise,mayo
+Coconut milk, canned|12118|Cans|Cupboard|226|400|can|coconut milk
+Peanut butter|16098|Dry goods|Cupboard|258|||peanut butter
+Almond butter|12195|Dry goods|Cupboard|250|||almond butter
+Tahini|12166|Dry goods|Cupboard|240|||tahini
+Almonds|12061|Dry goods|Cupboard|143|||almond
+Walnuts|12155|Dry goods|Cupboard|117|||walnut
+Cashews|12087|Dry goods|Cupboard|130|||cashew
+Peanuts|16390|Dry goods|Cupboard|146|||peanut
+Chia seeds|12006|Dry goods|Cupboard|163|||chia,chia seed
+Flaxseed|12220|Dry goods|Cupboard|168|||flaxseed,flax seed,ground flax
+Sesame seeds|12023|Dry goods|Cupboard|144|||sesame seed
+Pumpkin seeds|12014|Dry goods|Cupboard|129|||pumpkin seed,pepita
+Sunflower seeds|12036|Dry goods|Cupboard|140|||sunflower seed
+Salsa|06164|Oils and sauces|Fridge|260|||salsa
+Soy sauce|16123|Oils and sauces|Cupboard|256|||soy sauce,tamari
+Sriracha|06631|Oils and sauces|Fridge|312|||sriracha
+Hot sauce|06168|Oils and sauces|Fridge|226|||hot sauce
+Worcestershire sauce|06971|Oils and sauces|Fridge|275|||worcestershire sauce,worcestershire
+Fish sauce|06179|Oils and sauces|Cupboard|288|||fish sauce
+Barbecue sauce|06150|Oils and sauces|Fridge|286|||barbecue sauce,bbq sauce
+Teriyaki sauce|06112|Oils and sauces|Fridge|288|||teriyaki sauce,teriyaki
+Ketchup|11935|Oils and sauces|Fridge|272|||ketchup
+Mustard|02046|Oils and sauces|Fridge|249|||mustard,dijon mustard,yellow mustard
+Apple cider vinegar|02048|Oils and sauces|Cupboard|239|||apple cider vinegar,cider vinegar,vinegar,white vinegar,rice vinegar
+Balsamic vinegar|02069|Oils and sauces|Cupboard|255|||balsamic vinegar
+Red wine vinegar|02068|Oils and sauces|Cupboard|239|||red wine vinegar
+Chicken broth|06194|Cans|Cupboard|249|||chicken broth,chicken stock,broth,stock
+Beef broth|06008|Cans|Cupboard|240|||beef broth,beef stock
+Vegetable broth|06700|Cans|Cupboard|221|||vegetable broth,vegetable stock
+Hummus|16158|Dairy|Fridge|246|||hummus
+Black olives|09193|Cans|Cupboard|134|4|olive|olive,black olive
+Salt|02047|Spices|Cupboard|288|||salt,kosher salt,sea salt
+Black pepper|02030|Spices|Cupboard|110|||pepper,black pepper,ground pepper
+Chili powder|02009|Spices|Cupboard|128|||chili powder
+Cumin|02014|Spices|Cupboard|100|||cumin,ground cumin
+Paprika|02028|Spices|Cupboard|110|||paprika,smoked paprika
+Garlic powder|02020|Spices|Cupboard|149|||garlic powder
+Onion powder|02026|Spices|Cupboard|115|||onion powder
+Oregano, dried|02027|Spices|Cupboard|48|||oregano,dried oregano
+Thyme, dried|02042|Spices|Cupboard|48|||thyme,dried thyme
+Basil, dried|02003|Spices|Cupboard|34|||basil,dried basil
+Rosemary, dried|02036|Spices|Cupboard|58|||rosemary,dried rosemary
+Cinnamon|02010|Spices|Cupboard|125|||cinnamon
+Turmeric|02043|Spices|Cupboard|144|||turmeric
+Curry powder|02015|Spices|Cupboard|96|||curry powder
+Cayenne|02031|Spices|Cupboard|86|||cayenne,cayenne pepper,red pepper flake,chili flake
+Ground ginger|02021|Spices|Cupboard|86|||ground ginger
+Water|14411|Baking|Cupboard|237|||water
