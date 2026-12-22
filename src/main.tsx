@@ -19,7 +19,8 @@ import { Recipes } from './screens/Recipes'
 import { Scan } from './screens/Scan'
 import { Settings } from './screens/Settings'
 import { WeekPlan } from './screens/WeekPlan'
-import { Nav, Toast } from './ui/parts'
+import { startSync } from './sync'
+import { Nav, Toast, toast } from './ui/parts'
 
 function App() {
   const { parts, query } = useRoute()
@@ -43,9 +44,15 @@ function App() {
   return <div className={tab ? 'app' : 'app bare'}>{screen}<Toast />{tab && <Nav tab={tab as string} />}</div>
 }
 
+// A used or expired link from a sign-in email comes back with an error in place of a screen.
+const badLink = window.location.hash.includes('error_code=')
 const root = createRoot(document.getElementById('root')!)
 loadFoods().then(
-  () => root.render(<StrictMode><DataProvider><App /></DataProvider></StrictMode>),
+  () => {
+    root.render(<StrictMode><DataProvider><App /></DataProvider></StrictMode>)
+    startSync()
+    if (badLink) { window.location.replace('#/settings'); setTimeout(() => toast('That email link was already used or is too old. Try signing in, or ask for a new one.'), 500) }
+  },
   () => root.render(<main><h1>The app can’t store data here</h1><p>Private browsing blocks it. Open the app in a normal tab, or from your home screen.</p></main>),
 )
 // Asks the browser not to clear the pantry when the phone runs low on space.

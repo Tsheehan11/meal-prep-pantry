@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { fetchRecipe, Told } from '../cloud'
 import { useData } from '../data'
 import { db, deleteRecipe, newId, saveRecipe } from '../db'
 import { parseIngredient, parseRecipe } from '../lib/parse'
@@ -6,17 +7,33 @@ import { num, plural } from '../lib/format'
 import { times, total } from '../lib/nutrition'
 import type { Food, Recipe } from '../lib/types'
 import { go } from '../router'
+import { useSync } from '../sync'
 import { FoodPicker } from '../ui/FoodPicker'
 import { Back, NumberBox, Stepper, toast } from '../ui/parts'
 
 interface Row { key: string; text: string; foodId: string | null; grams: number | null; choices: Food[] }
-interface Draft { name: string; portions: number; guessed: boolean; rows: Row[]; steps: string }
+interface Draft { name: string; portions: number; guessed: boolean; rows: Row[]; steps: string; source?: string }
 
 export function AddRecipe() {
   const { foods, recipes } = useData()
   const [text, setText] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [busy, setBusy] = useState(false)
+  const [url, setUrl] = useState('')
+  const [fetching, setFetching] = useState(false)
+  const [problem, setProblem] = useState('')
+  const signedIn = !!useSync().email
+  const fromLink = async () => {
+    setFetching(true); setProblem('')
+    try {
+      const [page, { readFields }] = await Promise.all([fetchRecipe(url.trim()), import('../lib/flavorish')])
+      const r = readFields(page.recipe)
+      if (!r) throw new Told('No recipe was found on that page. Copy the recipe from the page and paste it below.')
+      const all = [...foods.values()]
+      setDraft({ name: r.name, portions: r.portions ?? 4, guessed: !r.portions, steps: r.steps.join('\n'), rows: r.items.map((i) => row(parseIngredient(i, all))), source: page.url })
+    } catch (e) { setProblem(e instanceof Told ? e.message : 'That page couldn’t be read. Paste the recipe below instead.') }
+    setFetching(false)
+  }
   const zip = async (file?: File) => {
     if (!file) return
     setBusy(true)
@@ -42,10 +59,17 @@ export function AddRecipe() {
     <main>
       <Back to="/">Recipes</Back>
       <h1>Add a recipe</h1>
-      <label className="lab">Paste the recipe
-        <textarea className="field" rows={11} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Chicken burrito bowls\nServes 4\n\nIngredients\n600 g chicken thighs\n1⅓ cups rice\n\nMethod\nRinse the rice, then simmer it covered.'} />
+      {signedIn ? (
+        <form className="stack tight" onSubmit={(e) => { e.preventDefault(); void fromLink() }}>
+          <label className="lab">Link to a recipe<input className="field" inputMode="url" autoCapitalize="none" autoCorrect="off" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" /></label>
+          <button className="btn" disabled={!url.trim() || fetching}>{fetching ? 'Getting the recipe' : 'Get recipe'}</button>
+          {problem && <p className="note warn" role="alert">{problem}</p>}
+        </form>
+      ) : <a className="banner" href="#/settings"><span><b>Import from a link</b>Sign in first, and your devices stay in sync too</span><b>Sign in</b></a>}
+      <label className="lab">Or paste the recipe
+        <textarea className="field" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Chicken burrito bowls\nServes 4\n\nIngredients\n600 g chicken thighs\n1⅓ cups rice\n\nMethod\nRinse the rice, then simmer it covered.'} />
       </label>
-      <p className="soft">From a website, copy the ingredients and steps. From a photo or cookbook, hold your finger on the words in the Photos or Camera app and tap Copy.</p>
+      <p className="soft">From a photo or cookbook, hold your finger on the words in the Photos or Camera app and tap Copy.</p>
       <button type="button" className="btn" disabled={!text.trim()} onClick={read}>Read recipe</button>
       <button type="button" className="btn ghost" onClick={() => setDraft({ name: '', portions: 4, guessed: false, rows: [], steps: '' })}>Type it in myself</button>
       <section className="card pad stack push"><h2>Coming from Flavorish?</h2><p>In Flavorish, open the Account tab, tap Export recipes, and save the ZIP. Then choose it here.</p>
@@ -59,7 +83,7 @@ const row = (i: ReturnType<typeof parseIngredient>): Row =>
 
 export function EditRecipe({ r }: { r: Recipe }) {
   const all = [...useData().foods.values()]
-  return <Editor old={r} start={{ name: r.name, portions: r.portions, guessed: false, steps: r.steps.join('\n'), rows: r.items.map((i) => (i.ask ? row(parseIngredient(i.text, all)) : { key: newId(), text: i.text, foodId: i.foodId, grams: i.grams, choices: [] })) }} />
+  return <Editor old={r} start={{ name: r.name, portions: r.portions, guessed: false, source: r.source, steps: r.steps.join('\n'), rows: r.items.map((i) => (i.ask ? row(parseIngredient(i.text, all)) : { key: newId(), text: i.text, foodId: i.foodId, grams: i.grams, choices: [] })) }} />
 }
 
 function Editor({ start, old, back }: { start: Draft; old?: Recipe; back?: () => void }) {
@@ -84,6 +108,7 @@ function Editor({ start, old, back }: { start: Draft; old?: Recipe; back?: () =>
     await saveRecipe({
       id, name: d.name.trim(), portions: d.portions, prep: old?.prep ?? d.portions, createdAt: old?.createdAt ?? Date.now(),
       items: d.rows.map((r) => ({ foodId: r.foodId!, grams: r.grams!, text: r.text })), steps: d.steps.split('\n').map((s) => s.trim()).filter(Boolean),
+      ...(d.source && { source: d.source }),
     })
     toast('Recipe saved'); go(`/recipe/${id}`, true)
   }
@@ -95,10 +120,10 @@ function Editor({ start, old, back }: { start: Draft; old?: Recipe; back?: () =>
   const current = d.rows.find((r) => r.key === picking)
   return (
     <main>
-      {back ? <button type="button" className="back" onClick={back}>Back to the text</button> : <Back to={`/recipe/${old!.id}`}>Recipe</Back>}
+      {back ? <button type="button" className="back" onClick={back}>Back</button> : <Back to={`/recipe/${old!.id}`}>Recipe</Back>}
       <h1>{old ? 'Edit recipe' : 'Check the recipe'}</h1>
       <label className="lab">Name<input className="field" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></label>
-      <section className="card pad row between"><div><h2>Makes</h2><span className="soft">{d.guessed ? 'The text didn’t say, so check this' : 'Portions, as written'}</span></div><Stepper value={d.portions} min={1} max={40} less="Fewer portions" more="More portions" set={(portions) => setD({ ...d, portions, guessed: false })} /></section>
+      <section className="card pad row between"><div><h2>Makes</h2><span className="soft">{d.guessed ? 'The recipe didn’t say, so check this' : 'Portions, as written'}</span></div><Stepper value={d.portions} min={1} max={40} less="Fewer portions" more="More portions" set={(portions) => setD({ ...d, portions, guessed: false })} /></section>
       <h2>Ingredients</h2>
       <p className="soft">Everything is stored in grams, so portions and nutrition come from real amounts.</p>
       <div className="stack tight">

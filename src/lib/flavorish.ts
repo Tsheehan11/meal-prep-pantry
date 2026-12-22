@@ -26,23 +26,34 @@ export function lines(x: unknown): string[] {
   return line.length ? [line.join(' ')] : []
 }
 
-export function readRecipeJson(json: unknown, id: string, foods: Food[], now: number): Recipe | null {
+export interface Fields { name: string; portions: number | null; items: string[]; steps: string[] }
+/** Reads the parts of a recipe as text, from a Flavorish file or a website's schema.org data. */
+export function readFields(json: unknown): Fields | null {
   let o = json
   if (isObject(o) && isObject(o.recipe)) o = o.recipe
   if (!isObject(o)) return null
   const name = first(o, ['title', 'name'])
-  const items = lines(first(o, ['ingredients', 'recipeIngredient', 'ingredientSections', 'ingredientGroups']))
+  const items = lines(first(o, ['ingredients', 'recipeIngredient', 'ingredientSections', 'ingredientGroups'])).filter((l) => !/:$/.test(l))
   if (typeof name !== 'string' || !items.length) return null
   const serves = first(o, ['servings', 'serves', 'recipeYield', 'yield', 'portions'])
-  const portions = Math.min(40, Math.max(1, Math.round(Number(String(isObject(serves) ? first(serves, ['value', 'amount', 'quantity']) : serves).match(/\d+(\.\d+)?/)?.[0] ?? 4))))
+  const count = Number(String(isObject(serves) ? first(serves, ['value', 'amount', 'quantity']) : serves).match(/\d+(\.\d+)?/)?.[0] ?? 0)
   return {
-    id, name: name.trim(), portions, prep: portions, createdAt: now,
-    items: items.filter((l) => !/:$/.test(l)).map((text) => {
+    name: name.trim(), items, portions: count ? Math.min(40, Math.max(1, Math.round(count))) : null,
+    steps: lines(first(o, ['instructions', 'recipeInstructions', 'steps', 'directions', 'method', 'instructionSections'])).map((s) => s.replace(/^\d+[.)]\s*/, '')),
+  }
+}
+
+export function readRecipeJson(json: unknown, id: string, foods: Food[], now: number): Recipe | null {
+  const f = readFields(json)
+  if (!f) return null
+  const portions = f.portions ?? 4
+  return {
+    id, name: f.name, portions, prep: portions, createdAt: now, steps: f.steps,
+    items: f.items.map((text) => {
       const p = parseIngredient(text, foods)
       const sure = p.matches.length === 1 && p.grams !== null
       return sure ? { text, foodId: p.matches[0].id, grams: p.grams! } : { text, foodId: '', grams: 0, ask: true }
     }),
-    steps: lines(first(o, ['instructions', 'recipeInstructions', 'steps', 'directions', 'method', 'instructionSections'])).map((s) => s.replace(/^\d+[.)]\s*/, '')),
   }
 }
 

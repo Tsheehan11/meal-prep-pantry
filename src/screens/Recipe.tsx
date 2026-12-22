@@ -22,7 +22,7 @@ export function Recipe({ r }: { r: R }) {
   return (
     <main>
       <div className="row between"><Back to="/">Recipes</Back><a className="link" href={`#/recipe/${r.id}/edit`}>Edit</a></div>
-      <div className="row title"><Box id={r.id} width={104} /><h1>{r.name}</h1></div>
+      <div className="row title"><Box id={r.id} width={104} /><div><h1>{r.name}</h1>{r.source && /^https?:/.test(r.source) && <a className="link" href={r.source} target="_blank" rel="noreferrer">{new URL(r.source).hostname.replace(/^www\./, '')}</a>}</div></div>
       {asks > 0 && <a className="note warn" href={`#/recipe/${r.id}/edit`}><b>{plural(asks, 'ingredient')} to check.</b> Until then, the nutrition and grocery list leave {asks === 1 ? 'it' : 'them'} out.</a>}
       <Macros n={n} note={`Per portion. Whole batch: ${num(n[0] * p)} kcal`} />
       <section className="card pad stack">
