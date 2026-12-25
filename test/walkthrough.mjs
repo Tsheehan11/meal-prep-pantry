@@ -40,11 +40,37 @@ await context.route('https://world.openfoodfacts.org/**', (route) => {
   if (!route.request().url().includes(CODE)) return route.fulfill({ status: 404, json: { status: 0 } })
   return route.fulfill({ json: { status: 1, product: { product_name: 'Old cheddar cheese', brands: 'Test Dairy', product_quantity: '400', nutriments: { 'energy-kcal_100g': 420, proteins_100g: 24, carbohydrates_100g: 2, fat_100g: 35 } } } })
 })
+
+// A stand-in for the sync server, which follows the same rules as supabase/migrations.
+const saved = new Map(); let version = 0
+const user = { id: '7d1f1a52-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'cook@example.com', app_metadata: {}, user_metadata: {}, identities: [{}], created_at: '2026-12-21T00:00:00Z' }
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+const session = () => { const exp = Math.floor(Date.now() / 1000) + 3600; return { access_token: `${b64({ alg: 'HS256' })}.${b64({ sub: user.id, exp, role: 'authenticated' })}.x`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'r', user } }
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization', 'access-control-allow-methods': '*' }
+const cloud = (route) => {
+  const req = route.request(), url = new URL(req.url()), send = (json, status = 200) => route.fulfill({ status, json, headers: cors })
+  if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors })
+  if (url.pathname === '/auth/v1/signup') return send(user)
+  if (url.pathname === '/auth/v1/token') return req.postDataJSON().password === 'correct horse' ? send(session()) : send({ code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400)
+  if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors })
+  if (!req.headers().authorization?.includes('.x')) return send({ message: 'permission denied' }, 401)
+  if (url.pathname === '/rest/v1/rpc/push_items') {
+    for (const c of req.postDataJSON().changes) { const k = `${c.kind} ${c.id}`; if (!(saved.get(k)?.changed_at >= c.changed_at)) saved.set(k, { ...c, version: ++version }) }
+    return route.fulfill({ status: 204, headers: cors })
+  }
+  if (url.pathname === '/rest/v1/items') return send([...saved.values()].filter((r) => r.version > Number(url.searchParams.get('version').slice(3))).sort((a, b) => a.version - b.version).slice(0, Number(url.searchParams.get('limit'))))
+  if (url.pathname === '/functions/v1/import-recipe') {
+    if (!req.postDataJSON().url.includes('chili')) return send({ problem: 'refused' })
+    return send({ url: 'https://www.example.com/chili', recipe: { name: 'Lentil chili', recipeYield: ['6', '6 servings'], recipeIngredient: ['1½ cups rice', '2 cans black beans'], recipeInstructions: [{ text: 'Simmer it all.' }] } })
+  }
+  return send({ message: `no stand-in for ${url.pathname}` }, 500)
+}
+await context.route('https://*.supabase.co/**', cloud)
 const page = await context.newPage()
 page.setDefaultTimeout(6000)
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e)))
-page.on('console', (m) => { if (m.type() === 'error' && !/404|ERR_FAILED/.test(m.text())) errors.push(m.text()) })
+page.on('console', (m) => { if (m.type() === 'error' && !/404|ERR_FAILED|ERR_INTERNET|status of 400/.test(m.text())) errors.push(m.text()) })
 const button = (name) => page.getByRole('button', { name })
 const link = (name) => page.getByRole('link', { name })
 const tab = (name) => page.locator('.nav').getByRole('link', { name })
@@ -155,6 +181,45 @@ if (file) {
 await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(1500)
 await context.setOffline(true); await page.goto('http://localhost:4179/#/prepped'); await page.reload(); await see('7 portions ready')
 step('the app opens without a connection and keeps its data')
+
+// Sign in, sync to a second device, and import from a link
+await context.setOffline(false)
+await page.goto('http://localhost:4179/#/import'); await see('Import from a link'); await page.goto('http://localhost:4179/#/settings')
+await page.getByLabel('Email').fill('cook@example.com'); await page.getByLabel(/^Password/).fill('wrong password'); await snap('sign-in')
+await button('Create account').click(); await see('We sent an email to cook@example.com')
+await button('Sign in').click(); await see('That email and password don’t match an account')
+await page.getByLabel(/^Password/).fill('correct horse'); await button('Sign in').click()
+await see('Signed in as cook@example.com'); await see('Up to date'); await snap('account')
+assert.ok([...saved.keys()].some((k) => k.startsWith('batches ')), 'data from before signing in should be sent')
+assert.ok([...saved.values()].filter((r) => r.kind === 'foods').length < 200)
+
+const laptop = await browser.newContext({ viewport: { width: 1200, height: 800 } }); await laptop.route('https://*.supabase.co/**', cloud)
+const second = await laptop.newPage(); second.setDefaultTimeout(6000); second.on('pageerror', (e) => errors.push(`second: ${e}`))
+await second.goto('http://localhost:4179/#/settings')
+await second.getByLabel('Email').fill('cook@example.com'); await second.getByLabel(/^Password/).fill('correct horse'); await second.getByRole('button', { name: 'Sign in' }).click()
+await second.getByText('Up to date').waitFor()
+await second.goto('http://localhost:4179/#/prepped'); await second.getByText('7 portions ready').waitFor()
+await second.screenshot({ path: join(shots, 'second-device.png') })
+await second.getByRole('button', { name: 'Ate one' }).click(); await second.getByText('6 portions ready').waitFor()
+await second.waitForResponse((r) => r.url().includes('push_items'))
+await page.goto('http://localhost:4179/#/settings'); await button('Sync now').click(); await see('Up to date')
+await page.goto('http://localhost:4179/#/prepped'); await see('6 portions ready'); step('a second device gets everything, and its changes come back')
+
+await page.goto('http://localhost:4179/#/import')
+await page.getByLabel('Link to a recipe').fill('https://www.example.com/private'); await button('Get recipe').click(); await see('let apps read its pages'); await snap('import-refused')
+await page.getByLabel('Link to a recipe').fill('https://www.example.com/chili'); await button('Get recipe').click(); await see('Check the recipe')
+assert.equal(await page.getByLabel('Name').inputValue(), 'Lentil chili'); await snap('import-link')
+const pushed = page.waitForResponse((r) => r.url().includes('push_items'))
+await button('Save recipe').click(); await see('Portions to prep'); await link('example.com').waitFor(); await snap('imported'); await pushed
+await second.goto('http://localhost:4179/#/settings'); await second.getByRole('button', { name: 'Sync now' }).click(); await second.getByText('Up to date').waitFor()
+await second.goto('http://localhost:4179/#/'); await second.getByText('Lentil chili').click(); await second.getByRole('link', { name: 'Edit' }).click()
+const removed = second.waitForResponse((r) => r.url().includes('push_items'))
+await second.getByRole('button', { name: 'Delete recipe' }).click(); await second.getByText('Lentil chili deleted').waitFor(); await removed
+await page.goto('http://localhost:4179/#/settings'); await button('Sync now').click(); await see('Up to date'); await page.goto('http://localhost:4179/#/'); await see('Turkey chili')
+await page.getByText('Lentil chili').waitFor({ state: 'detached' }); step('a recipe imports from a link, reaches the other device, and is deleted on both')
+await page.goto('http://localhost:4179/#/settings'); await button('Sign out').click(); await see('Sync your devices')
+await page.goto('http://localhost:4179/#/prepped'); await see('6 portions ready'); step('signing out keeps the data on the device')
+await page.goto('http://localhost:4179/#error=access_denied&error_code=otp_expired'); await page.reload(); await see('That email link was already used')
 assert.deepEqual(errors, [])
 await browser.close(); await server.close()
 console.log(`Screenshots are in ${shots}`)

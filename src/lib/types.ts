@@ -48,6 +48,8 @@ export interface Recipe {
   items: RecipeItem[]
   steps: string[]
   createdAt: number
+  /** The web page it was imported from. */
+  source?: string
 }
 
 /** Something in the pantry. The same food can be there several times, with different dates. */

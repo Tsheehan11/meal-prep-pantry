@@ -1,0 +1,4 @@
+project_id = "yludaullcperdajlibqo"
+
+[functions.import-recipe]
+verify_jwt = true
